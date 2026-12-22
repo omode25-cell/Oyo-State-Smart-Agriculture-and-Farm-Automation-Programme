@@ -26,7 +26,7 @@ origins = [
 ]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=[origin for origin in origins if origin != "*"],
     allow_credentials=False,
     allow_methods=["GET"],
     allow_headers=["*"],
@@ -53,6 +53,16 @@ CONNECTOR_TYPES = [
     {"protocol":"Modbus","purpose":"Legacy equipment through a protected site gateway","enabled":False},
 ]
 
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    return response
+
+
 @app.get("/api/v1/health", tags=["platform"])
 def health():
     return {
@@ -61,6 +71,33 @@ def health():
         "version": "0.1.1",
         "mode": "foundation",
     }
+
+@app.get("/api/v1/system/capabilities", tags=["platform"])
+def capabilities():
+    return {
+        "implemented": [
+            "responsive_application_shell",
+            "ten_module_catalogue",
+            "application_search_and_navigation",
+            "backend_health_check",
+            "container_deployment",
+        ],
+        "not_yet_connected": [
+            "authentication_and_role_authorization",
+            "persistent_farmer_and_farm_records",
+            "gis_and_mapping",
+            "government_and_partner_apis",
+            "iot_and_drone_telemetry",
+            "equipment_commands",
+            "payments_and_financial_ledger",
+        ],
+        "safety": {
+            "physical_device_commands_enabled": False,
+            "live_financial_transactions_enabled": False,
+            "external_connectors_enabled": False,
+        },
+    }
+
 
 @app.get("/api/v1/apps", tags=["platform"])
 def list_apps():
