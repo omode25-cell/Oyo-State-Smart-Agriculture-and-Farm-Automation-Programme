@@ -33,6 +33,42 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run API tests
         run: pytest -q
+      - name: Validate browser JavaScript syntax
+        working-directory: .
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.in_script = False
+                  self.parts = []
+                  self.current = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script":
+                      self.in_script = True
+                      self.current = []
+
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.in_script:
+                      self.parts.append("".join(self.current))
+                      self.in_script = False
+
+              def handle_data(self, data):
+                  if self.in_script:
+                      self.current.append(data)
+
+          parser = Scripts()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          inline = [part for part in parser.parts if part.strip()]
+          if not inline:
+              raise SystemExit("No inline application script found")
+          Path("/tmp/oyo-app.js").write_text("\n".join(inline), encoding="utf-8")
+          PY
+          node --check /tmp/oyo-app.js
       - name: Build deployable Docker image
         working-directory: .
         run: docker build -f backend/Dockerfile -t oyo-smart-agriculture:ci .
@@ -48,4 +84,5 @@ jobs:
             sleep 2
           done
           curl --fail --silent http://127.0.0.1:8000/api/v1/health
+          curl --fail --silent http://127.0.0.1:8000/api/v1/system/capabilities | grep -q 'physical_device_commands_enabled'
           curl --fail --silent http://127.0.0.1:8000/ | grep -qi '<html'
