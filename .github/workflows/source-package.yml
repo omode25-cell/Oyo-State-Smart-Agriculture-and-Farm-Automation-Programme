@@ -16,13 +16,31 @@ jobs:
         uses: actions/checkout@v4
       - name: Create complete source archive
         run: |
-          mkdir -p dist
-          zip -r dist/oyo-smart-agriculture-complete-source.zip . \
-            -x ".git/*" \
-               ".env" ".env.*" \
-               ".venv/*" "*/.venv/*" \
-               "*/__pycache__/*" "*.pyc" \
-               ".pytest_cache/*" "dist/*"
+          python - <<'PY'
+          import shutil
+          from pathlib import Path
+
+          root = Path.cwd()
+          dist = root / "dist"
+          package = dist / "package"
+          dist.mkdir(exist_ok=True)
+          shutil.copytree(
+              root,
+              package,
+              ignore=shutil.ignore_patterns(
+                  ".git", ".env", ".env.*", ".venv", "__pycache__",
+                  ".pytest_cache", "*.pyc", "dist"
+              ),
+          )
+          template = root / ".env.example"
+          if template.exists():
+              shutil.copy2(template, package / ".env.example")
+          shutil.make_archive(
+              str(dist / "oyo-smart-agriculture-complete-source"),
+              "zip",
+              root_dir=package,
+          )
+          PY
           test -s dist/oyo-smart-agriculture-complete-source.zip
       - name: Upload source ZIP
         uses: actions/upload-artifact@v4
