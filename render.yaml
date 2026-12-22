@@ -1,6 +1,5 @@
 # One-click Render Blueprint for the Oyo Smart Agriculture platform.
-# The free instance is for preview/pilot evaluation only; it sleeps when idle
-# and is not suitable for an always-on production service.
+# Preview only: no paid database or external integrations are provisioned.
 services:
   - type: web
     name: oyo-smart-agriculture-platform
@@ -14,5 +13,3 @@ services:
     envVars:
       - key: APP_ENV
         value: preview
-      - key: CORS_ORIGINS
-        value: "*"
