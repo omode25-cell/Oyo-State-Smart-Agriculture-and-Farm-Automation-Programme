@@ -1,14 +1,16 @@
-name: Backend API tests
+name: Backend API and container checks
 
 on:
   push:
     branches: [main]
     paths:
       - "backend/**"
+      - "index.html"
       - ".github/workflows/backend-tests.yml"
   pull_request:
     paths:
       - "backend/**"
+      - "index.html"
       - ".github/workflows/backend-tests.yml"
 
 permissions:
@@ -31,3 +33,19 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run API tests
         run: pytest -q
+      - name: Build deployable Docker image
+        working-directory: .
+        run: docker build -f backend/Dockerfile -t oyo-smart-agriculture:ci .
+      - name: Smoke test container and web entry point
+        working-directory: .
+        run: |
+          docker run -d --name oyo-platform-ci -p 8000:8000 oyo-smart-agriculture:ci
+          trap 'docker rm -f oyo-platform-ci >/dev/null 2>&1 || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/api/v1/health >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail --silent http://127.0.0.1:8000/api/v1/health
+          curl --fail --silent http://127.0.0.1:8000/ | grep -qi '<html'
