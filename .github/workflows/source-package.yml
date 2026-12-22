@@ -19,7 +19,7 @@ jobs:
           mkdir -p dist
           zip -r dist/oyo-smart-agriculture-complete-source.zip . \
             -x ".git/*" \
-               ".env" ".env.*" "! .env.example" \
+               ".env" ".env.*" \
                ".venv/*" "*/.venv/*" \
                "*/__pycache__/*" "*.pyc" \
                ".pytest_cache/*" "dist/*"
