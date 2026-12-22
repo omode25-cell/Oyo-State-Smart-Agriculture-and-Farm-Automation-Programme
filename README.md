@@ -27,7 +27,7 @@ docker compose up --build
 Open:
 - Web application: http://localhost:8000
 - API health: http://localhost:8000/api/v1/health
-- API documentation: http://localhost:8000/docs
+- API documentation: http://localhost:8000/docs\n- Platform capabilities: http://localhost:8000/api/v1/system/capabilities
 
 Stop with `docker compose down`.
 
@@ -36,7 +36,7 @@ Stop with `docker compose down`.
 The current foundation includes:
 - Responsive application shell for mobile, tablet and desktop.
 - Shared sidebar navigation, application launcher and ten module workspaces.
-- FastAPI read-only API catalogue and health endpoint.
+- FastAPI read-only API catalogue, health endpoint and explicit capability/safety status endpoint.\n- Live API health indicator, searchable app launcher, deep-link navigation and workflow specification panels.\n- Baseline security response headers and non-root container execution.
 - Single Docker image that serves the web app and API together.
 - Render Blueprint for one-click cloud provisioning.
 - Docker Compose for local deployment.
