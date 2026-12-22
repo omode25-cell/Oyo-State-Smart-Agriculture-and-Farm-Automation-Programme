@@ -12,7 +12,7 @@ https://dashboard.render.com/blueprint/new?repo=https://github.com/omode25-cell/
 4. Click **Apply** to create and deploy the service.
 5. Open the service URL and verify `/api/v1/health` and `/docs`.
 
-The Blueprint uses a free preview instance to avoid silently authorising paid compute. Free instances can sleep when idle and are not an always-on production configuration. Upgrade the service to a suitable paid plan after load, availability, security and budget requirements are approved.
+The Blueprint uses a free preview instance to avoid silently authorising paid compute. Free instances can sleep when idle and are not an always-on production configuration. No database is provisioned by this preview Blueprint. Upgrade the service and add a managed database only after load, availability, security, backup and budget requirements are approved.
 
 ## Run the full current repository locally with Docker
 
